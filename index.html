@@ -1973,6 +1973,23 @@ render();
   body:has(#tower-intro:not([hidden])) { overflow: hidden; }
   #tower-intro { position: fixed; inset: 0; z-index: 20; display: grid; place-items: center; padding: 18px; overflow: auto; background: #100b18; }
   .intro-card { width: min(940px,100%); min-height: min(560px,calc(100svh - 36px)); position: relative; isolation: isolate; display: grid; align-items: center; grid-template-columns: 1.15fr .85fr; overflow: hidden; border: 1px solid #e5ba75; border-radius: 24px; padding: clamp(22px,5vw,62px); color: #fff0cf; background: linear-gradient(90deg,#1a1025f5,#25152edc 47%,#170e2170), var(--tower-portrait) center 42% / cover, #22142d; box-shadow: 0 0 70px #e6a65830; }
+  #tower-intro.is-opening { background: transparent; overflow: hidden; pointer-events: none; }
+  #tower-intro.is-opening .intro-card { opacity: 0; }
+  .intro-doors { position: absolute; inset: 0; display: flex; overflow: hidden; pointer-events: none; }
+  .intro-doors[hidden] { display: none; }
+  .intro-doors span {
+    flex: 1;
+    background: linear-gradient(90deg,#140e21,#392343 78%,#22122c);
+    border-right: 3px solid #e8b56e;
+    box-shadow: inset -18px 0 42px #120a1a, 0 0 24px #f6c477;
+    animation: tower-door-left .72s cubic-bezier(.42,0,.25,1) both;
+  }
+  .intro-doors span + span {
+    transform: scaleX(-1);
+    animation-name: tower-door-right;
+  }
+  @keyframes tower-door-left { to { transform: translateX(-105%); } }
+  @keyframes tower-door-right { from { transform: scaleX(-1); } to { transform: translateX(105%) scaleX(-1); } }
   .intro-copy { position: relative; z-index: 2; }
   .intro-copy h2 { font: 700 clamp(26px,5.1vw,56px)/1.04 Georgia,serif; color: #ffe6a9; margin: 0 0 18px; text-wrap: balance; }
   .intro-copy p { font: 600 clamp(17px,2.4vw,25px)/1.4 system-ui,sans-serif; margin: 0 0 24px; text-wrap: balance; }
@@ -2015,6 +2032,7 @@ render();
   }
 </style>
 <section id="tower-intro" role="dialog" aria-modal="true" aria-labelledby="intro-title" aria-describedby="intro-greeting" hidden>
+  <div class="intro-doors" aria-hidden="true" hidden><span></span><span></span></div>
   <div class="intro-card">
     <div class="intro-copy">
       <h2 id="intro-title">Заколдованная лестница</h2>
@@ -2042,6 +2060,8 @@ render();
   const intro = document.getElementById('tower-intro');
   const main = document.querySelector('main');
   const card = intro.querySelector('.intro-card');
+  const doors = intro.querySelector('.intro-doors');
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
   const openButton = document.getElementById('intro-open');
   const skipButton = document.getElementById('intro-skip');
   const replayButton = document.getElementById('intro-replay');
@@ -2068,14 +2088,28 @@ render();
     audio.pause();
     audio.currentTime = 0;
     intro.hidden = true;
+    intro.classList.remove('is-opening');
+    doors.hidden = true;
     main.inert = false;
     (returnFocus ?? document.getElementById('stage-one')).focus();
+  }
+
+  function openDoors() {
+    if (reducedMotion.matches) {
+      showGame();
+      return;
+    }
+    if (intro.hidden || !doors.hidden) return;
+    clearTimeout(closeTimer);
+    intro.classList.add('is-opening');
+    doors.hidden = false;
+    closeTimer = setTimeout(showGame, 800);
   }
 
   showIntro();
   replayButton.addEventListener('click', () => showIntro(replayButton));
   skipButton.addEventListener('click', showGame);
-  audio.addEventListener('ended', showGame);
+  audio.addEventListener('ended', openDoors);
   intro.addEventListener('keydown', event => {
     if (event.key === 'Escape') showGame();
     if (event.key !== 'Tab') return;
@@ -2089,11 +2123,11 @@ render();
     skipButton.textContent = 'Перейти к игре';
     skipButton.focus();
     card.classList.add('is-casting');
-    closeTimer = setTimeout(showGame, 8500);
+    closeTimer = setTimeout(openDoors, 8500);
     audio.play().catch(() => {
       if (currentPlayback !== playback) return;
       clearTimeout(closeTimer);
-      closeTimer = setTimeout(showGame, 1800);
+      closeTimer = setTimeout(openDoors, 2400);
     });
   });
 })();
