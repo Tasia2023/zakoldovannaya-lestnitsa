@@ -1162,10 +1162,7 @@ function askCommander(round,display,wizard,raw,split) {
   byId('commander').classList.add('rounding-commander');
   question.textContent = `Что будет с цифрой ${raw[split-1]} перед стеной?`;
   const commander = Number(raw[split]);
-  const before = raw[split-1];
-  const comparison = commander < 5 ? '<' : commander === 5 ? '=' : '>';
-  const result = commander < 5 ? 'не изменится' : 'увеличится на 1';
-  say(`Посмотри на выделенную цифру сразу за стеной. ${commander} ${comparison} 5, поэтому цифра ${before} перед стеной ${result}.`, 'Тимофей');
+  say('Сравни выделенную цифру справа от стены с 5 и выбери, что произойдёт с цифрой перед стеной.', 'Тимофей');
   const decision = commander < 5 ? 'Останется прежней' : 'Увеличится на 1';
   renderOptions(['Останется прежней','Увеличится на 1'],(value,button) => {
     if(value !== decision) {
@@ -1186,7 +1183,7 @@ function askRoundedNumber(round,display,wizard) {
   byId('commander').classList.add('rounding-commander');
   visual.hidden = true;
   question.textContent = `Какое число получится, если округлить ${formatNumber(round.value)} ${round.label}?`;
-  showRoundingHint(round);
+  say('Примени своё решение к цифре перед стеной, а все цифры справа замени нулями.');
   renderOptions(round.options,(value,button) => {
     if(solved) return;
     if(value !== Math.round(round.value/round.place)*round.place) {
@@ -1205,7 +1202,11 @@ function askRoundedNumber(round,display,wizard) {
     [...choices.children].forEach(choice => choice.disabled = true);
     visual.hidden = true;
     hint.hidden = true;
-    say(`Верно! Если округлить ${formatNumber(round.value)} ${round.label}, получится ${formatNumber(value)}.`);
+    const commander = Math.floor(round.value / (round.place / 10)) % 10;
+    const rule = commander < 5
+      ? `${commander} меньше 5, поэтому цифра перед стеной осталась прежней.`
+      : `${commander} ${commander === 5 ? 'равно' : 'больше'} 5, поэтому цифра перед стеной увеличилась на 1.`;
+    say(`Верно! ${rule} При округлении ${formatNumber(round.value)} ${round.label} получилось ${formatNumber(value)}.`);
     next.textContent = index+1 === rounds.length ? 'Завершить этап' : 'Дальше';
     next.hidden = false;
     next.focus();
@@ -1265,7 +1266,7 @@ function guideData() {
   if(round.intervals) {
     return [
       {question:`Сколько шагов от числа ${a} до числа ${b}?`,
-       prompt:`маг стоит на отметке ${a}. Ему нужно добраться до ${b}. Посчитай стрелки между этими отметками. Каждая стрелка показывает один прыжок.`,
+       prompt:`Маг стоит на отметке ${a}. Ему нужно добраться до ${b}. Посчитай стрелки между этими отметками. Каждая стрелка показывает один прыжок.`,
        hint:'Сова: «Начни на первой отметке и считай каждый переход к следующей отметке, пока не дойдёшь до второго числа».',
        options:[1,2,3],correct:round.intervals},
       {question:`${b} − ${a} = ?`,
