@@ -1106,7 +1106,7 @@ function renderRounding(round) {
   steps.append(wizard);
   display.textContent = formatNumber(round.value);
   question.textContent = `Округли ${formatNumber(round.value)} ${round.label}`;
-  say('О-о-округляем! Все цифры справа от стены превращаем в нули.');
+  say('О-о-округляем! Начни с выбора места для стены.');
   visual.hidden = true;
   hint.hidden = true;
   next.hidden = true;
@@ -1162,7 +1162,7 @@ function askCommander(round,display,wizard,raw,split) {
   byId('commander').classList.add('rounding-commander');
   question.textContent = `Что будет с цифрой ${raw[split-1]} перед стеной?`;
   const commander = Number(raw[split]);
-  say('Сравни выделенную цифру справа от стены с 5 и выбери, что произойдёт с цифрой перед стеной.', 'Тимофей');
+  say('Посмотри на выделенную цифру справа от стены и выбери ответ.', 'Тимофей');
   const decision = commander < 5 ? 'Останется прежней' : 'Увеличится на 1';
   renderOptions(['Останется прежней','Увеличится на 1'],(value,button) => {
     if(value !== decision) {
@@ -1205,7 +1205,7 @@ function askRoundedNumber(round,display,wizard) {
     const commander = Math.floor(round.value / (round.place / 10)) % 10;
     const rule = commander < 5
       ? `${commander} меньше 5, поэтому цифра перед стеной осталась прежней.`
-      : `${commander} ${commander === 5 ? 'равно' : 'больше'} 5, поэтому цифра перед стеной увеличилась на 1.`;
+      : `${commander} ${commander === 5 ? 'равно' : 'больше'} 5, поэтому к разряду перед стеной прибавили 1.`;
     say(`Верно! ${rule} При округлении ${formatNumber(round.value)} ${round.label} получилось ${formatNumber(value)}.`);
     next.textContent = index+1 === rounds.length ? 'Завершить этап' : 'Дальше';
     next.hidden = false;
@@ -1231,20 +1231,10 @@ function showRoundingHint(round) {
   }
   if(roundingStep === 1) {
     byId('commander').classList.add('rounding-commander');
-    say('Сова: «Сравни выделенную цифру с 5. Если она меньше 5, оставь число слева как есть. Если 5 или больше, прибавь 1».');
+    say('Сова: «Первая цифра справа от стены подскажет, что делать. Сравни её с 5».');
     return;
   }
-  const raw = String(round.value);
-  const split = raw.length-Math.log10(round.place);
-  const commander = Number(raw[split]);
-  const before = Number(raw[split-1]);
-  const action = commander < 5
-    ? `Цифра ${before} перед стеной останется ${before}.`
-    : `Цифра ${before} перед стеной станет ${before+1}.`;
-  visual.className = 'chapter-help';
-  visual.textContent = action + ' Все цифры справа от стены превращаем в нули.';
-  visual.hidden = false;
-  say(commander < 5 ? `Справа от стены ${commander}. Это меньше 5.` : `Справа от стены ${commander}. Это 5 или больше.`);
+  say('Сова: «Вспомни свой ответ о цифре перед стеной. Проверь, что справа от стены в твоём числе стоят нули».');
 }
 function renderOptions(options, onChoose) {
   choices.replaceChildren();
@@ -1294,7 +1284,7 @@ function renderGuide() {
   const stage = guideData()[guideStage];
   question.textContent = stage.question;
   if(rounds[index].intervals && rounds[index].guided && guideStage === 0) {
-    say('Ты большой молодец! Ты точно сможешь разгадать и эту числовую прямую. ' + stage.prompt, 'Тимофей');
+    say('Ты добрался до обсерватории. ' + stage.prompt, 'Тимофей');
   } else {
     say(stage.prompt);
   }
